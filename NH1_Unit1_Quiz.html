@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Horizon 1 Unit 1 — 本文理解クイズ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:#1a1a2e;min-height:100vh;color:#fff;}
+#app{max-width:720px;margin:0 auto;padding:1rem;}
+
+/* ── SETUP SCREEN ── */
+.setup-screen{padding:1.5rem 0;}
+.logo{text-align:center;margin-bottom:2rem;}
+.logo h1{font-size:28px;font-weight:700;color:#fff;letter-spacing:1px;}
+.logo p{font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px;}
+.setup-card{background:rgba(255,255,255,0.08);border-radius:16px;padding:1.5rem;margin-bottom:1rem;}
+.setup-card h2{font-size:16px;font-weight:600;margin-bottom:1rem;color:#e0c3fc;}
+.player-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.player-input-wrap{position:relative;}
+.player-num{position:absolute;top:6px;left:8px;font-size:10px;color:rgba(255,255,255,0.4);}
+.player-input{width:100%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:22px 8px 6px;font-size:13px;color:#fff;outline:none;text-align:center;}
+.player-input:focus{border-color:#a78bfa;}
+.player-input::placeholder{color:rgba(255,255,255,0.25);font-size:11px;}
+.start-btn{width:100%;padding:1rem;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;border-radius:12px;color:#fff;font-size:17px;font-weight:700;cursor:pointer;margin-top:1rem;letter-spacing:1px;}
+.start-btn:hover{opacity:0.9;}
+.start-btn:disabled{opacity:0.4;cursor:default;}
+
+/* ── PLAYER TURN SCREEN ── */
+.turn-header{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
+.turn-header .player-name{font-size:20px;font-weight:700;}
+.turn-header .q-counter{font-size:13px;opacity:0.75;}
+.score-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+.sc{background:rgba(255,255,255,0.08);border-radius:10px;padding:0.6rem;text-align:center;}
+.sc .sl{font-size:11px;color:rgba(255,255,255,0.55);margin-bottom:2px;}
+.sc .sv{font-size:18px;font-weight:700;}
+.question-box{background:linear-gradient(135deg,#46178f,#2d0a6e);border-radius:16px;padding:1.5rem;margin-bottom:1rem;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.question-box .qt{font-size:16px;font-weight:600;text-align:center;line-height:1.6;}
+.timer-bar{height:6px;background:rgba(255,255,255,0.15);border-radius:3px;margin-top:1rem;width:100%;overflow:hidden;}
+.timer-fill{height:100%;background:#fff;border-radius:3px;transition:width 0.1s linear;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.opt{border:none;border-radius:12px;padding:1rem 0.75rem;font-size:13px;font-weight:600;cursor:pointer;text-align:left;color:#fff;line-height:1.4;transition:transform 0.1s;}
+.opt:active{transform:scale(0.97);}
+.opt.c0{background:#e21b3c;}
+.opt.c1{background:#1368ce;}
+.opt.c2{background:#d89e00;}
+.opt.c3{background:#26890c;}
+.opt.correct{outline:4px solid #fff;outline-offset:2px;}
+.opt.wrong{opacity:0.35;}
+.opt:disabled{cursor:default;}
+.shape-icon{display:inline-block;margin-right:8px;vertical-align:middle;opacity:0.85;}
+.feedback-box{border-radius:12px;padding:0.875rem 1rem;font-size:15px;font-weight:700;text-align:center;margin-bottom:1rem;}
+.fb-ok{background:#26890c;}
+.fb-ng{background:#e21b3c;}
+.fb-to{background:#888;}
+.next-btn{width:100%;padding:0.875rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;}
+.next-btn:hover{background:rgba(255,255,255,0.22);}
+
+/* ── BETWEEN PLAYERS ── */
+.between-card{background:rgba(255,255,255,0.08);border-radius:16px;padding:2rem;text-align:center;margin-top:2rem;}
+.between-card h2{font-size:22px;font-weight:700;margin-bottom:0.5rem;}
+.between-card .bs{font-size:48px;font-weight:700;color:#a78bfa;margin:1rem 0;}
+.between-card .bsub{font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:1.5rem;}
+.next-player-btn{padding:0.875rem 2.5rem;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;}
+.next-player-btn:hover{opacity:0.9;}
+
+/* ── PODIUM SCREEN ── */
+.podium-screen{padding:1rem 0;}
+.podium-title{text-align:center;font-size:24px;font-weight:700;margin-bottom:0.25rem;color:#ffd700;}
+.podium-sub{text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:2rem;}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:2rem;}
+.podium-block{text-align:center;flex:1;max-width:160px;}
+.podium-name{font-size:13px;font-weight:600;margin-bottom:6px;word-break:break-all;}
+.podium-score-label{font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:4px;}
+.podium-score{font-size:15px;font-weight:700;margin-bottom:6px;}
+.podium-pillar{border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;}
+.p1 .podium-pillar{background:linear-gradient(180deg,#ffd700,#b8860b);height:120px;color:#5a3e00;}
+.p2 .podium-pillar{background:linear-gradient(180deg,#c0c0c0,#808080);height:90px;color:#303030;}
+.p3 .podium-pillar{background:linear-gradient(180deg,#cd7f32,#8b4513);height:65px;color:#fff;}
+.ranking-list{background:rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;margin-bottom:1.5rem;}
+.rank-row{display:flex;align-items:center;padding:0.75rem 1rem;border-bottom:1px solid rgba(255,255,255,0.07);}
+.rank-row:last-child{border-bottom:none;}
+.rank-num{width:32px;font-size:14px;font-weight:700;color:rgba(255,255,255,0.4);}
+.rank-num.top3{color:#ffd700;}
+.rank-name{flex:1;font-size:14px;font-weight:600;}
+.rank-score{font-size:14px;font-weight:700;color:#a78bfa;}
+.restart-btn{width:100%;padding:0.875rem;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;}
+.restart-btn:hover{opacity:0.9;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SETUP -->
+  <div id="screen-setup" class="setup-screen">
+    <div class="logo">
+      <h1>🎮 Unit 1 本文理解クイズ</h1>
+      <p>New Horizon 1 — 最大24人対応</p>
+    </div>
+    <div class="setup-card">
+      <h2>プレイヤー名を入力してください（1〜24人）</h2>
+      <div class="player-grid" id="player-grid"></div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startGame()">ゲームスタート！</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="screen-question" class="hidden">
+    <div class="turn-header">
+      <span class="player-name" id="cur-player-name">---</span>
+      <span class="q-counter" id="q-counter">Q1 / 10</span>
+    </div>
+    <div class="score-bar">
+      <div class="sc"><div class="sl">スコア</div><div class="sv" id="cur-score">0</div></div>
+      <div class="sc"><div class="sl">連続正解</div><div class="sv" id="cur-streak">0</div></div>
+      <div class="sc"><div class="sl">残り時間</div><div class="sv" id="cur-timer">20</div></div>
+    </div>
+    <div class="question-box">
+      <div class="qt" id="q-text"></div>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <div id="feedback-box" class="feedback-box hidden"></div>
+    <button id="next-q-btn" class="next-btn hidden" onclick="nextStep()">次へ →</button>
+  </div>
+
+  <!-- BETWEEN PLAYERS -->
+  <div id="screen-between" class="hidden">
+    <div class="between-card">
+      <h2 id="bt-name"></h2>
+      <div class="bs" id="bt-score"></div>
+      <div class="bsub" id="bt-sub"></div>
+      <button class="next-player-btn" id="bt-btn" onclick="nextPlayer()"></button>
+    </div>
+  </div>
+
+  <!-- PODIUM -->
+  <div id="screen-podium" class="podium-screen hidden">
+    <div class="podium-title">🏆 最終結果</div>
+    <div class="podium-sub">全プレイヤーの結果発表！</div>
+    <div class="podium" id="podium-blocks"></div>
+    <div class="ranking-list" id="ranking-list"></div>
+    <button class="restart-btn" onclick="resetAll()">もう一度プレイ</button>
+  </div>
+
+</div>
+<script>
+const QUESTIONS = [
+  {q:'Unit 1に登場する日本人の生徒の名前は？',opts:['Emi','Saki','Ken','Yuki'],ans:0},
+  {q:'"Nice to meet you." はどんな場面で使う？',opts:['初めて会ったとき','別れるとき','お礼を言うとき','謝るとき'],ans:0},
+  {q:'"I\'m from ~." はどんな意味？',opts:['〜出身です','〜が好きです','〜にいます','〜に行きます'],ans:0},
+  {q:'"My favorite sport is soccer." の意味は？',opts:['私のお気に入りのスポーツはサッカーです','私はサッカーが得意です','私はサッカーをします','私はサッカーが好きではありません'],ans:0},
+  {q:'"What sport do you like?" の意味は？',opts:['あなたはどんなスポーツが好きですか？','あなたはスポーツをしますか？','あなたのスポーツは何ですか？','あなたはスポーツが得意ですか？'],ans:0},
+  {q:'自己紹介で名前を言うとき、使う表現は？',opts:['I\'m ~. / I am ~.','You are ~.','This is ~.','My name are ~.'],ans:0},
+  {q:'"I like music." の意味は？',opts:['私は音楽が好きです','私は音楽を弾きます','私は音楽が得意です','私は音楽を聴きません'],ans:0},
+  {q:'"Do you like ~?" に "No" で答えるとき、正しいのは？',opts:['No, I don\'t.','No, I\'m not.','No, I doesn\'t.','No, I not.'],ans:0},
+  {q:'Unit 1の場面として正しいのは？',opts:['新学期の自己紹介','修学旅行の計画','給食の時間','体育の授業'],ans:0},
+  {q:'"Let\'s be friends!" の意味は？',opts:['友達になりましょう！','友達はいますか？','友達が好きです','友達と話しましょう'],ans:0},
+];
+
+const SHAPES = ['▲','◆','●','■'];
+const MAX = 24;
+
+let players = [];
+let currentPlayerIdx = 0;
+let currentQIdx = 0;
+let currentScore = 0;
+let currentStreak = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 20;
+let preparedQs = [];
+
+// ── BUILD PLAYER INPUTS ──
+(function buildInputs(){
+  const grid = document.getElementById('player-grid');
+  for(let i=0;i<MAX;i++){
+    const wrap = document.createElement('div');
+    wrap.className = 'player-input-wrap';
+    wrap.innerHTML = `<span class="player-num">${i+1}</span><input class="player-input" type="text" placeholder="名前" maxlength="8" id="p${i}" oninput="updateStartBtn()">`;
+    grid.appendChild(wrap);
+  }
+})();
+
+function updateStartBtn(){
+  const btn = document.getElementById('start-btn');
+  const names = getPlayerNames();
+  btn.disabled = names.length === 0;
+}
+updateStartBtn();
+
+function getPlayerNames(){
+  const names = [];
+  for(let i=0;i<MAX;i++){
+    const v = (document.getElementById('p'+i).value||'').trim();
+    if(v) names.push(v);
+  }
+  return names;
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function prepareQuestions(){
+  return QUESTIONS.map(q=>{
+    const idx=[0,1,2,3];
+    const sh=shuffle(idx);
+    return{...q,displayOpts:sh.map(i=>q.opts[i]),correctDisplay:sh.indexOf(q.ans)};
+  });
+}
+
+function show(id){
+  ['screen-setup','screen-question','screen-between','screen-podium'].forEach(s=>{
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// ── START GAME ──
+function startGame(){
+  players = getPlayerNames().map(name=>({name,score:0,streak:0}));
+  if(players.length===0) return;
+  currentPlayerIdx=0;
+  startPlayerTurn();
+}
+
+function startPlayerTurn(){
+  currentQIdx=0;
+  currentScore=0;
+  currentStreak=0;
+  preparedQs=prepareQuestions();
+  show('screen-question');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  timeLeft=20;
+  const q=preparedQs[currentQIdx];
+  const p=players[currentPlayerIdx];
+  document.getElementById('cur-player-name').textContent=p.name+'さん';
+  document.getElementById('q-counter').textContent='Q'+(currentQIdx+1)+' / '+QUESTIONS.length;
+  document.getElementById('cur-score').textContent=currentScore.toLocaleString();
+  document.getElementById('cur-streak').textContent=currentStreak;
+  document.getElementById('cur-timer').textContent=20;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('timer-fill').style.width='100%';
+  document.getElementById('feedback-box').classList.add('hidden');
+  document.getElementById('next-q-btn').classList.add('hidden');
+
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  q.displayOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt c'+i;
+    btn.innerHTML=`<span class="shape-icon">${SHAPES[i]}</span>${opt}`;
+    btn.onclick=()=>selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  const fill=document.getElementById('timer-fill');
+  const val=document.getElementById('cur-timer');
+  timerInterval=setInterval(()=>{
+    timeLeft-=0.1;
+    const pct=Math.max(0,(timeLeft/20)*100);
+    if(fill) fill.style.width=pct+'%';
+    if(val) val.textContent=Math.ceil(Math.max(0,timeLeft));
+    if(timeLeft<=0){clearInterval(timerInterval);if(!answered)timeUp();}
+  },100);
+}
+
+function timeUp(){
+  answered=true;
+  const q=preparedQs[currentQIdx];
+  highlightAnswers(q.correctDisplay,-1);
+  currentStreak=0;
+  document.getElementById('cur-streak').textContent=0;
+  showFeedback('時間切れ！','fb-to');
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered=true;
+  clearInterval(timerInterval);
+  const q=preparedQs[currentQIdx];
+  const correct=idx===q.correctDisplay;
+  highlightAnswers(q.correctDisplay,idx);
+  if(correct){
+    const bonus=Math.round((timeLeft/20)*1000);
+    currentScore+=bonus;
+    currentStreak++;
+    document.getElementById('cur-score').textContent=currentScore.toLocaleString();
+    document.getElementById('cur-streak').textContent=currentStreak;
+    const msg=currentStreak>=3?'正解！ '+currentStreak+'連続！':'正解！';
+    showFeedback(msg,'fb-ok');
+  } else {
+    currentStreak=0;
+    document.getElementById('cur-streak').textContent=0;
+    showFeedback('不正解...','fb-ng');
+  }
+}
+
+function highlightAnswers(correctIdx,selectedIdx){
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correctIdx) b.classList.add('correct');
+    else b.classList.add('wrong');
+  });
+}
+
+function showFeedback(msg,cls){
+  const fb=document.getElementById('feedback-box');
+  fb.className='feedback-box '+cls;
+  fb.textContent=msg;
+  fb.classList.remove('hidden');
+  document.getElementById('next-q-btn').classList.remove('hidden');
+}
+
+function nextStep(){
+  currentQIdx++;
+  if(currentQIdx>=QUESTIONS.length){
+    // done with this player
+    players[currentPlayerIdx].score=currentScore;
+    players[currentPlayerIdx].streak=currentStreak;
+    showBetween();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ── BETWEEN PLAYERS ──
+function showBetween(){
+  const p=players[currentPlayerIdx];
+  document.getElementById('bt-name').textContent=p.name+'さんの結果';
+  document.getElementById('bt-score').textContent=p.score.toLocaleString();
+  const rank=getRankSoFar(currentPlayerIdx);
+  document.getElementById('bt-sub').textContent='現在 '+rank+' 位（'+currentPlayerIdx+'人プレイ済み）';
+  const isLast=currentPlayerIdx>=players.length-1;
+  const btn=document.getElementById('bt-btn');
+  if(isLast){
+    btn.textContent='結果発表！ 🏆';
+  } else {
+    btn.textContent=players[currentPlayerIdx+1].name+'さん、スタート！';
+  }
+  show('screen-between');
+}
+
+function getRankSoFar(idx){
+  const myScore=players[idx].score;
+  let rank=1;
+  for(let i=0;i<players.length;i++){
+    if(i!==idx && players[i].score>myScore) rank++;
+  }
+  return rank;
+}
+
+function nextPlayer(){
+  currentPlayerIdx++;
+  if(currentPlayerIdx>=players.length){
+    showPodium();
+  } else {
+    startPlayerTurn();
+  }
+}
+
+// ── PODIUM ──
+function showPodium(){
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  show('screen-podium');
+
+  // podium blocks (1st,2nd,3rd)
+  const podium=document.getElementById('podium-blocks');
+  podium.innerHTML='';
+  const order=[1,0,2]; // display: 2nd, 1st, 3rd
+  const classes=['p2','p1','p3'];
+  const medals=['🥈','🥇','🥉'];
+  order.forEach((rank,di)=>{
+    const pl=sorted[rank];
+    if(!pl){podium.innerHTML+='<div class="podium-block"></div>';return;}
+    podium.innerHTML+=`
+      <div class="podium-block ${classes[di]}">
+        <div class="podium-name">${pl.name}</div>
+        <div class="podium-score-label">スコア</div>
+        <div class="podium-score">${pl.score.toLocaleString()}</div>
+        <div class="podium-pillar">${medals[di]}</div>
+      </div>`;
+  });
+
+  // full ranking list
+  const list=document.getElementById('ranking-list');
+  list.innerHTML='';
+  sorted.forEach((pl,i)=>{
+    const isTop=i<3;
+    list.innerHTML+=`
+      <div class="rank-row">
+        <div class="rank-num${isTop?' top3':''}">${i+1}位</div>
+        <div class="rank-name">${pl.name}</div>
+        <div class="rank-score">${pl.score.toLocaleString()}pt</div>
+      </div>`;
+  });
+}
+
+// ── RESET ──
+function resetAll(){
+  players=[];
+  currentPlayerIdx=0;
+  for(let i=0;i<MAX;i++){
+    const el=document.getElementById('p'+i);
+    if(el) el.value='';
+  }
+  updateStartBtn();
+  show('screen-setup');
+}
+</script>
+</body>
+</html>
